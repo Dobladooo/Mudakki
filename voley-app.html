@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equipo de Vóley</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --bg2: #16161a;
+    --bg3: #1e1e24;
+    --accent: #e8c84a;
+    --accent2: #f0d870;
+    --text: #f0ede8;
+    --text2: #a09e9a;
+    --text3: #5a5855;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --green: #4caf7d;
+    --red: #e05555;
+    --yellow: #e8c84a;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GENERAL ── */
+  .page { display: none; }
+  .page.active { display: block; }
+  input, textarea {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 15px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--text3); }
+  .btn {
+    background: var(--accent);
+    color: #0d0d0f;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px 24px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    width: 100%;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn:active { transform: scale(0.98); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border2);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger {
+    background: var(--red);
+    color: #fff;
+  }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 6px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .error-msg { color: var(--red); font-size: 13px; margin-top: 8px; display: none; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* ── AUTH ── */
+  #authPage {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  #authPage::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(232,200,74,0.07) 0%, transparent 70%);
+    top: -200px; right: -200px;
+    pointer-events: none;
+  }
+  .auth-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px;
+    width: 100%;
+    max-width: 420px;
+  }
+  .auth-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+    line-height: 1;
+  }
+  .auth-sub {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 32px;
+  }
+  .auth-tabs {
+    display: flex;
+    gap: 0;
+    background: var(--bg3);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    margin-bottom: 28px;
+  }
+  .auth-tab {
+    flex: 1;
+    padding: 8px;
+    text-align: center;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text2);
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .auth-tab.active {
+    background: var(--accent);
+    color: #0d0d0f;
+  }
+
+  /* ── TOP NAV ── */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 60px;
+  }
+  .topbar-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .avatar-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #0d0d0f;
+    font-weight: 700;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-btn {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    width: 36px; height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    transition: border-color 0.15s;
+  }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── DROPDOWN ── */
+  .dropdown-wrap { position: relative; }
+  .dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    min-width: 200px;
+    z-index: 200;
+    overflow: hidden;
+    display: none;
+  }
+  .dropdown.open { display: block; }
+  .dropdown-item {
+    padding: 12px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    transition: background 0.1s;
+  }
+  .dropdown-item:hover { background: var(--bg3); }
+  .dropdown-item.danger { color: var(--red); }
+  .dropdown-header {
+    padding: 12px 16px 6px;
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* ── MAIN ── */
+  #mainPage { min-height: 100vh; background: var(--bg); }
+  .main-content { max-width: 720px; margin: 0 auto; padding: 32px 20px; }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  /* ── MATCH CARD ── */
+  .match-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.1s;
+    position: relative;
+    overflow: hidden;
+  }
+  .match-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+  }
+  .match-card:hover {
+    border-color: var(--border2);
+    transform: translateX(3px);
+  }
+  .match-vs {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 2px;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  .match-meta {
+    display: flex;
+    gap: 20px;
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .match-meta span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .attendance-pills {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .pill-green { background: rgba(76,175,125,0.15); color: var(--green); }
+  .pill-red { background: rgba(224,85,85,0.15); color: var(--red); }
+  .pill-yellow { background: rgba(232,200,74,0.15); color: var(--yellow); }
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text3);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+  /* ── MODALS ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 500;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 640px;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: translateY(40px);
+    transition: transform 0.25s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .modal-sub { font-size: 13px; color: var(--text2); margin-bottom: 24px; }
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    border-radius: 50%;
+    width: 30px; height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .modal-close:hover { color: var(--text); border-color: var(--border2); }
+
+  /* ── ATTENDANCE MODAL ── */
+  .match-detail-vs {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 34px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .attendance-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 24px 0;
+  }
+  .att-option {
+    background: var(--bg3);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .att-option:hover { border-color: var(--border2); }
+  .att-option.selected-yes { border-color: var(--green); background: rgba(76,175,125,0.1); }
+  .att-option.selected-no { border-color: var(--red); background: rgba(224,85,85,0.1); }
+  .att-option.selected-maybe { border-color: var(--yellow); background: rgba(232,200,74,0.1); }
+  .att-icon { font-size: 24px; margin-bottom: 6px; }
+  .att-label { font-size: 13px; font-weight: 600; color: var(--text2); }
+  .att-option.selected-yes .att-label { color: var(--green); }
+  .att-option.selected-no .att-label { color: var(--red); }
+  .att-option.selected-maybe .att-label { color: var(--yellow); }
+
+  /* ── STATS ── */
+  .stats-section { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 24px; }
+  .stats-header {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: var(--text2);
+    margin-bottom: 16px;
+  }
+  .chart-container { position: relative; width: 100%; height: 300px; }
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text2);
+  }
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  /* ── MANAGE MODAL ── */
+  .manage-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .manage-list-item:last-child { border-bottom: none; }
+  .delete-match-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .delete-match-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-size: 14px;
+    z-index: 999;
+    transition: transform 0.25s;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── UTILITIES ── */
+  .mt-10 { margin-top: 10px; }
+  .mt-16 { margin-top: 16px; }
+  .relative { position: relative; }
+  .admin-badge {
+    background: rgba(232,200,74,0.15);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH PAGE ══ -->
+<div id="authPage" class="page active">
+  <div class="auth-box">
+    <div class="auth-logo">⚡ VÓLEY</div>
+    <div class="auth-sub">Portal del equipo</div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('login')">Entrar</div>
+      <div class="auth-tab" onclick="switchTab('register')">Registrarse</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label>Correo</label>
+        <input type="email" id="loginEmail" placeholder="tu@correo.com">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="loginPass" placeholder="••••••••">
+      </div>
+      <div class="error-msg" id="loginError">Correo o contraseña incorrectos</div>
+      <div class="mt-16">
+        <button class="btn" onclick="doLogin()">Entrar</button>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="registerForm" style="display:none">
+      <div class="form-group">
+        <label>Nombre de usuario</label>
+        <input type="text" id="regUsername" placeholder="ej: MariaGómez">
+      </div>
+      <div class="form-group">
+        <label>Correo</label>
+        <input type="email" id="regEmail" placeholder="tu@correo.com">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="regPass" placeholder="Mínimo 6 caracteres">
+      </div>
+      <div class="form-group">
+        <label>Repetir contraseña</label>
+        <input type="password" id="regPass2" placeholder="Repite la contraseña">
+      </div>
+      <div class="error-msg" id="regError"></div>
+      <div class="mt-16">
+        <button class="btn" onclick="doRegister()">Crear cuenta</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN PAGE ══ -->
+<div id="mainPage" class="page">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-logo">⚡ VÓLEY</div>
+    <div class="topbar-right">
+      <!-- Add match (admin only) -->
+      <div id="addMatchBtn" class="icon-btn" onclick="openModal('addMatchModal')" title="Añadir partido" style="display:none">＋</div>
+      <!-- Manage matches (admin only) -->
+      <div id="manageMatchesBtn" class="icon-btn" onclick="openManageMatches()" title="Gestionar partidos" style="display:none">⚙</div>
+      <!-- User dropdown -->
+      <div class="dropdown-wrap">
+        <div class="avatar-btn" id="avatarBtn" onclick="toggleDropdown()"></div>
+        <div class="dropdown" id="userDropdown">
+          <div class="dropdown-header" id="dropdownUsername"></div>
+          <div class="dropdown-item">
+            <span>✉</span> <span id="dropdownEmail" style="font-size:13px;color:var(--text2)"></span>
+          </div>
+          <div id="adminBadgeItem" class="dropdown-item" style="display:none">
+            <span class="admin-badge">Administradora</span>
+          </div>
+          <hr class="divider" style="margin:4px 0">
+          <div class="dropdown-item danger" onclick="doLogout()"><span>⏻</span> Cerrar sesión</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="main-content">
+    <div class="section-title">Partidos</div>
+    <div id="matchList"></div>
+  </div>
+</div>
+
+<!-- ══ MODAL: ADD MATCH ══ -->
+<div class="modal-overlay" id="addMatchModal" onclick="handleOverlayClick(event,'addMatchModal')">
+  <div class="modal relative">
+    <div class="modal-close" onclick="closeModal('addMatchModal')">✕</div>
+    <div class="modal-title">Nuevo Partido</div>
+    <div class="modal-sub">Añade un partido a la lista del equipo</div>
+    <div class="form-group">
+      <label>Enfrentamiento</label>
+      <input type="text" id="newMatchup" placeholder="ej: Nuestro Equipo - Rivales FC">
+    </div>
+    <div class="form-group">
+      <label>Fecha</label>
+      <input type="date" id="newDate">
+    </div>
+    <div class="form-group">
+      <label>Hora</label>
+      <input type="time" id="newTime">
+    </div>
+    <div class="form-group">
+      <label>Lugar</label>
+      <input type="text" id="newVenue" placeholder="ej: Polideportivo Norte">
+    </div>
+    <div class="error-msg" id="addMatchError"></div>
+    <div class="mt-16">
+      <button class="btn" onclick="doAddMatch()">Añadir partido</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: MATCH DETAIL ══ -->
+<div class="modal-overlay" id="matchDetailModal" onclick="handleOverlayClick(event,'matchDetailModal')">
+  <div class="modal relative">
+    <div class="modal-close" onclick="closeModal('matchDetailModal')">✕</div>
+    <div id="detailMatchup" class="match-detail-vs"></div>
+    <div class="match-meta" id="detailMeta" style="margin-bottom:0"></div>
+
+    <div class="attendance-grid">
+      <div class="att-option" id="optYes" onclick="setAttendance('yes')">
+        <div class="att-icon">✓</div>
+        <div class="att-label">Sí</div>
+      </div>
+      <div class="att-option" id="optNo" onclick="setAttendance('no')">
+        <div class="att-icon">✗</div>
+        <div class="att-label">No</div>
+      </div>
+      <div class="att-option" id="optMaybe" onclick="setAttendance('maybe')">
+        <div class="att-icon">?</div>
+        <div class="att-label">Quizás</div>
+      </div>
+    </div>
+
+    <!-- Admin stats button -->
+    <div id="statsSection" style="display:none">
+      <hr class="divider">
+      <button class="btn btn-ghost" onclick="openStats()">📊 Ver estadísticas del partido</button>
+    </div>
+
+    <!-- Stats view -->
+    <div id="statsContent" style="display:none">
+      <div class="stats-section">
+        <div class="stats-header">Historial de asistencia</div>
+        <div class="chart-container">
+          <canvas id="attendanceChart"></canvas>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#4caf7d"></div> Disponible (Sí)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#e05555"></div> Indisponible (No)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#e8c84a"></div> Pendiente (Quizás)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#5a5855"></div> Sin responder</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: MANAGE MATCHES ══ -->
+<div class="modal-overlay" id="manageModal" onclick="handleOverlayClick(event,'manageModal')">
+  <div class="modal relative">
+    <div class="modal-close" onclick="closeModal('manageModal')">✕</div>
+    <div class="modal-title">Gestionar Partidos</div>
+    <div class="modal-sub">Elimina partidos de la lista</div>
+    <div id="manageList"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ DATA LAYER ══
+const KEY_USERS = 'vb_users';
+const KEY_MATCHES = 'vb_matches';
+const KEY_ATTENDANCE = 'vb_attendance';
+const KEY_SESSION = 'vb_session';
+
+function getUsers() { return JSON.parse(localStorage.getItem(KEY_USERS) || '[]'); }
+function saveUsers(u) { localStorage.setItem(KEY_USERS, JSON.stringify(u)); }
+function getMatches() { return JSON.parse(localStorage.getItem(KEY_MATCHES) || '[]'); }
+function saveMatches(m) { localStorage.setItem(KEY_MATCHES, JSON.stringify(m)); }
+function getAttendance() { return JSON.parse(localStorage.getItem(KEY_ATTENDANCE) || '{}'); }
+function saveAttendance(a) { localStorage.setItem(KEY_ATTENDANCE, JSON.stringify(a)); }
+function getSession() { return JSON.parse(localStorage.getItem(KEY_SESSION) || 'null'); }
+function saveSession(s) { localStorage.setItem(KEY_SESSION, JSON.stringify(s)); }
+
+let currentUser = null;
+let currentMatchId = null;
+let attendanceChart = null;
+
+// ══ AUTH ══
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1)));
+  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+}
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const users = getUsers();
+  const user = users.find(u => u.email === email && u.password === pass);
+  if (!user) { document.getElementById('loginError').style.display = 'block'; return; }
+  document.getElementById('loginError').style.display = 'none';
+  saveSession(user);
+  enterApp(user);
+}
+
+function doRegister() {
+  const username = document.getElementById('regUsername').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const pass2 = document.getElementById('regPass2').value;
+  const errEl = document.getElementById('regError');
+  errEl.style.display = 'none';
+
+  if (!username || !email || !pass) { errEl.textContent = 'Rellena todos los campos'; errEl.style.display = 'block'; return; }
+  if (pass.length < 6) { errEl.textContent = 'La contraseña debe tener al menos 6 caracteres'; errEl.style.display = 'block'; return; }
+  if (pass !== pass2) { errEl.textContent = 'Las contraseñas no coinciden'; errEl.style.display = 'block'; return; }
+
+  const users = getUsers();
+  if (users.find(u => u.email === email)) { errEl.textContent = 'Ese correo ya está registrado'; errEl.style.display = 'block'; return; }
+  if (users.find(u => u.username === username)) { errEl.textContent = 'Ese nombre de usuario ya existe'; errEl.style.display = 'block'; return; }
+
+  const isAdmin = users.length === 0;
+  const newUser = { id: Date.now().toString(), username, email, password: pass, isAdmin, createdAt: new Date().toISOString() };
+  users.push(newUser);
+  saveUsers(users);
+  saveSession(newUser);
+  showToast(isAdmin ? '¡Bienvenida, administradora! 👑' : '¡Cuenta creada con éxito!');
+  enterApp(newUser);
+}
+
+function doLogout() {
+  localStorage.removeItem(KEY_SESSION);
+  currentUser = null;
+  showPage('authPage');
+  toggleDropdown(true);
+}
+
+function enterApp(user) {
+  currentUser = user;
+  const initials = user.username.substring(0,2).toUpperCase();
+  document.getElementById('avatarBtn').textContent = initials;
+  document.getElementById('dropdownUsername').textContent = user.username;
+  document.getElementById('dropdownEmail').textContent = user.email;
+
+  if (user.isAdmin) {
+    document.getElementById('addMatchBtn').style.display = 'flex';
+    document.getElementById('manageMatchesBtn').style.display = 'flex';
+    document.getElementById('adminBadgeItem').style.display = 'flex';
+  } else {
+    document.getElementById('addMatchBtn').style.display = 'none';
+    document.getElementById('manageMatchesBtn').style.display = 'none';
+    document.getElementById('adminBadgeItem').style.display = 'none';
+  }
+
+  showPage('mainPage');
+  renderMatches();
+}
+
+// ══ ROUTING ══
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══ MATCHES ══
+function renderMatches() {
+  const matches = getMatches();
+  const sorted = [...matches].sort((a,b) => new Date(a.date+'T'+a.time) - new Date(b.date+'T'+b.time));
+  const container = document.getElementById('matchList');
+
+  if (sorted.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🏐</div><div>No hay partidos programados</div>${currentUser.isAdmin ? '<div style="margin-top:8px;font-size:13px">Pulsa el botón ＋ para añadir el primero</div>' : ''}</div>`;
+    return;
+  }
+
+  const att = getAttendance();
+  container.innerHTML = sorted.map(m => {
+    const matchAtt = att[m.id] || {};
+    const yesCount = Object.values(matchAtt).filter(v => v.status === 'yes').length;
+    const noCount = Object.values(matchAtt).filter(v => v.status === 'no').length;
+    const maybeCount = Object.values(matchAtt).filter(v => v.status === 'maybe').length;
+    const myStatus = matchAtt[currentUser.id] ? matchAtt[currentUser.id].status : null;
+    const dateStr = formatDate(m.date);
+    const myPill = myStatus ? `<span class="pill pill-${myStatus === 'yes' ? 'green' : myStatus === 'no' ? 'red' : 'yellow'}">${myStatus === 'yes' ? '✓ Sí' : myStatus === 'no' ? '✗ No' : '? Quizás'}</span>` : '';
+    return `<div class="match-card" onclick="openMatchDetail('${m.id}')">
+      <div class="match-vs">${m.matchup}</div>
+      <div class="match-meta">
+        <span>📅 ${dateStr}, ${m.time}</span>
+        <span>📍 ${m.venue}</span>
+      </div>
+      <div class="attendance-pills">
+        ${yesCount > 0 ? `<span class="pill pill-green">✓ ${yesCount}</span>` : ''}
+        ${noCount > 0 ? `<span class="pill pill-red">✗ ${noCount}</span>` : ''}
+        ${maybeCount > 0 ? `<span class="pill pill-yellow">? ${maybeCount}</span>` : ''}
+        ${myPill}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function doAddMatch() {
+  const matchup = document.getElementById('newMatchup').value.trim();
+  const date = document.getElementById('newDate').value;
+  const time = document.getElementById('newTime').value;
+  const venue = document.getElementById('newVenue').value.trim();
+  const errEl = document.getElementById('addMatchError');
+  errEl.style.display = 'none';
+
+  if (!matchup || !date || !time || !venue) { errEl.textContent = 'Rellena todos los campos'; errEl.style.display = 'block'; return; }
+
+  const matches = getMatches();
+  const newMatch = { id: Date.now().toString(), matchup, date, time, venue, createdAt: new Date().toISOString() };
+  matches.push(newMatch);
+  saveMatches(matches);
+
+  ['newMatchup','newDate','newTime','newVenue'].forEach(id => document.getElementById(id).value = '');
+  closeModal('addMatchModal');
+  renderMatches();
+  showToast('Partido añadido ✓');
+}
+
+function openManageMatches() {
+  const matches = getMatches().sort((a,b) => new Date(a.date+'T'+a.time) - new Date(b.date+'T'+b.time));
+  const list = document.getElementById('manageList');
+  if (matches.length === 0) { list.innerHTML = '<div style="color:var(--text3);text-align:center;padding:20px">No hay partidos</div>'; }
+  else {
+    list.innerHTML = matches.map(m => `
+      <div class="manage-list-item">
+        <div>
+          <div style="font-weight:600;font-size:14px">${m.matchup}</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:3px">${formatDate(m.date)} · ${m.time} · ${m.venue}</div>
+        </div>
+        <button class="delete-match-btn" onclick="deleteMatch('${m.id}')">Eliminar</button>
+      </div>`).join('');
+  }
+  openModal('manageModal');
+}
+
+function deleteMatch(id) {
+  if (!confirm('¿Eliminar este partido?')) return;
+  const matches = getMatches().filter(m => m.id !== id);
+  saveMatches(matches);
+  const att = getAttendance();
+  delete att[id];
+  saveAttendance(att);
+  openManageMatches();
+  renderMatches();
+  showToast('Partido eliminado');
+}
+
+// ══ MATCH DETAIL ══
+function openMatchDetail(matchId) {
+  currentMatchId = matchId;
+  const matches = getMatches();
+  const match = matches.find(m => m.id === matchId);
+  if (!match) return;
+
+  document.getElementById('detailMatchup').textContent = match.matchup;
+  document.getElementById('detailMeta').innerHTML = `<span>📅 ${formatDate(match.date)}, ${match.time}</span><span style="margin-left:16px">📍 ${match.venue}</span>`;
+
+  const att = getAttendance();
+  const myStatus = att[matchId] && att[matchId][currentUser.id] ? att[matchId][currentUser.id].status : null;
+  updateAttButtons(myStatus);
+
+  if (currentUser.isAdmin) {
+    document.getElementById('statsSection').style.display = 'block';
+  } else {
+    document.getElementById('statsSection').style.display = 'none';
+  }
+  document.getElementById('statsContent').style.display = 'none';
+
+  openModal('matchDetailModal');
+}
+
+function updateAttButtons(status) {
+  ['yes','no','maybe'].forEach(s => {
+    const el = document.getElementById('opt' + s.charAt(0).toUpperCase() + s.slice(1));
+    el.className = 'att-option' + (status === s ? ' selected-' + s : '');
+  });
+}
+
+function setAttendance(status) {
+  const att = getAttendance();
+  if (!att[currentMatchId]) att[currentMatchId] = {};
+
+  const prev = att[currentMatchId][currentUser.id];
+  if (prev && prev.status === status) {
+    delete att[currentMatchId][currentUser.id];
+    saveAttendance(att);
+    updateAttButtons(null);
+    renderMatches();
+    showToast('Respuesta eliminada');
+    return;
+  }
+
+  // Record history
+  if (!att[currentMatchId][currentUser.id]) {
+    att[currentMatchId][currentUser.id] = { status, history: [] };
+  } else {
+    att[currentMatchId][currentUser.id].history = att[currentMatchId][currentUser.id].history || [];
+    att[currentMatchId][currentUser.id].history.push({ status: att[currentMatchId][currentUser.id].status, ts: Date.now() });
+    att[currentMatchId][currentUser.id].status = status;
+  }
+  att[currentMatchId][currentUser.id].ts = Date.now();
+  att[currentMatchId][currentUser.id].status = status;
+
+  saveAttendance(att);
+  updateAttButtons(status);
+  renderMatches();
+  const labels = { yes: '¡Apuntada! ✓', no: 'Marcada como no disponible', maybe: 'Marcada como quizás' };
+  showToast(labels[status]);
+}
+
+// ══ STATS ══
+function openStats() {
+  document.getElementById('statsContent').style.display = 'block';
+  document.getElementById('statsSection').style.display = 'none';
+  renderChart();
+}
+
+function renderChart() {
+  if (attendanceChart) { attendanceChart.destroy(); attendanceChart = null; }
+
+  const users = getUsers();
+  const att = getAttendance();
+  const matchAtt = att[currentMatchId] || {};
+  const matches = getMatches();
+  const match = matches.find(m => m.id === currentMatchId);
+  if (!match) return;
+
+  const matchDate = new Date(match.date + 'T' + match.time);
+  const now = new Date();
+
+  // Build time axis: from 7 days before match until now or match date
+  const start = new Date(matchDate);
+  start.setDate(start.getDate() - 7);
+  const end = now < matchDate ? now : matchDate;
+
+  // Build datasets for each user who has a response
+  const datasets = [];
+  const statusMap = { yes: 1, maybe: 2, no: 3 };
+  const colorMap = { yes: '#4caf7d', maybe: '#e8c84a', no: '#e05555' };
+
+  users.forEach(user => {
+    const userAtt = matchAtt[user.id];
+    if (!userAtt) return;
+
+    const history = userAtt.history || [];
+    const allChanges = [...history.map(h => ({ ts: h.ts, status: h.status })), { ts: userAtt.ts, status: userAtt.status }];
+    allChanges.sort((a,b) => a.ts - b.ts);
+
+    // Build data points: one per day
+    const points = [];
+    const numDays = Math.max(1, Math.ceil((end - start) / 86400000));
+    for (let d = 0; d <= numDays; d++) {
+      const day = new Date(start);
+      day.setDate(day.getDate() + d);
+      const dayTs = day.getTime();
+      let statusAtDay = null;
+      for (const change of allChanges) {
+        if (change.ts <= dayTs) statusAtDay = change.status;
+      }
+      points.push({ x: d, y: statusAtDay ? statusMap[statusAtDay] : null });
+    }
+
+    // Color based on final status
+    const finalColor = colorMap[userAtt.status] || '#5a5855';
+    datasets.push({
+      label: user.username,
+      data: points,
+      borderColor: finalColor,
+      backgroundColor: finalColor + '22',
+      tension: 0,
+      spanGaps: false,
+      pointRadius: 4,
+      pointHoverRadius: 6,
+      borderWidth: 2,
+    });
+  });
+
+  if (datasets.length === 0) {
+    document.querySelector('.chart-container').innerHTML = '<div style="text-align:center;color:var(--text3);padding:60px 0">Sin datos todavía</div>';
+    return;
+  }
+
+  const numDays = Math.max(1, Math.ceil((end - start) / 86400000));
+  const labels = [];
+  for (let d = 0; d <= numDays; d++) {
+    const day = new Date(start);
+    day.setDate(day.getDate() + d);
+    labels.push(day.getDate() + '/' + (day.getMonth()+1));
+  }
+
+  const ctx = document.getElementById('attendanceChart').getContext('2d');
+  attendanceChart = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const yVal = ctx.parsed.y;
+              const map = { 1: 'Disponible', 2: 'Quizás', 3: 'Indisponible' };
+              return ctx.dataset.label + ': ' + (map[yVal] || 'Sin respuesta');
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          title: { display: true, text: 'Días', color: '#a09e9a' },
+          ticks: { color: '#a09e9a', maxRotation: 45 },
+          grid: { color: 'rgba(255,255,255,0.05)' },
+        },
+        y: {
+          title: { display: true, text: 'Estado', color: '#a09e9a' },
+          min: 0, max: 4,
+          ticks: {
+            color: '#a09e9a',
+            callback: (v) => ({ 1: 'Sí', 2: 'Quizás', 3: 'No' }[v] || ''),
+          },
+          grid: { color: 'rgba(255,255,255,0.05)' },
+        }
+      }
+    }
+  });
+
+  // Render legend
+  const legend = document.querySelector('.chart-legend');
+  legend.innerHTML = users.filter(u => matchAtt[u.id]).map(u => {
+    const color = colorMap[matchAtt[u.id].status] || '#5a5855';
+    return `<div class="legend-item"><div class="legend-dot" style="background:${color}"></div>${u.username}</div>`;
+  }).join('') + `
+    <div class="legend-item"><div class="legend-dot" style="background:#4caf7d"></div> Disponible</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e05555"></div> Indisponible</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e8c84a"></div> Quizás</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#5a5855"></div> Sin responder</div>`;
+}
+
+// ══ MODALS ══
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id === 'matchDetailModal') {
+    if (attendanceChart) { attendanceChart.destroy(); attendanceChart = null; }
+  }
+}
+function handleOverlayClick(e, id) {
+  if (e.target === document.getElementById(id)) closeModal(id);
+}
+
+// ══ DROPDOWN ══
+function toggleDropdown(forceClose) {
+  const dd = document.getElementById('userDropdown');
+  if (forceClose) { dd.classList.remove('open'); return; }
+  dd.classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  const dd = document.getElementById('userDropdown');
+  const btn = document.getElementById('avatarBtn');
+  if (dd && !dd.contains(e.target) && e.target !== btn) dd.classList.remove('open');
+});
+
+// ══ TOAST ══
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ══ UTILS ══
+function formatDate(dateStr) {
+  const [y,m,d] = dateStr.split('-');
+  return `${d}/${m}/${y.slice(2)}`;
+}
+
+// ══ INIT ══
+(function init() {
+  const session = getSession();
+  if (session) {
+    const users = getUsers();
+    const user = users.find(u => u.id === session.id);
+    if (user) { enterApp(user); return; }
+  }
+  showPage('authPage');
+})();
+</script>
+</body>
+</html>
